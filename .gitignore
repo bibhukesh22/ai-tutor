@@ -1,0 +1,13 @@
+.venv/
+.env*
+!.env.example
+data/
+static/
+*.pdf
+*.PDF
+*.jsonl
+*.log
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
