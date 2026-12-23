@@ -2,9 +2,9 @@
 
 Study a searchable textbook locally. Upload a PDF, ask a question, inspect original figures and compare the answer with passages from the book. The interface and API run in one FastAPI process. No cloud key is needed.
 
-[Download the narrated demo (MP4, 3:35)](https://raw.githubusercontent.com/bibhukesh22/ai-tutor/main/ai-tutor-demo.mp4)
+[Download the narrated demo (MP4, 2:49)](https://raw.githubusercontent.com/bibhukesh22/ai-tutor/main/ai-tutor-demo.mp4)
 
-The walkthrough uses screenshots from a live Sound.pdf session with synthesized narration. It covers upload and extraction (0:22), textbook questions and figures (0:56), refusals (2:12), and threshold tuning and limitations (2:45).
+The narrated walkthrough covers the architecture and project structure (0:00), Sound.pdf upload and extraction (0:17), textbook questions and diagrams (0:36), refusal tests (1:51), and threshold tuning and limitations (2:21).
 
 ## Run on macOS
 
@@ -43,6 +43,7 @@ ai-tutor/
 │   └── main.py         # ingestion and FastAPI routes
 ├── static/
 │   ├── index.html      # self-contained HTML, CSS and JavaScript
+│   ├── illustrations/  # original bell and vocal-fold illustrations
 │   └── images/*.png    # six local demonstration diagrams
 ├── data/
 │   └── images.json     # local demonstration metadata
@@ -55,7 +56,7 @@ ai-tutor/
 └── .gitignore
 ```
 
-The running app also creates private data/topics directories. The six local examples are exported from successful evaluation answers and are never used as a fallback for a different book. The repository includes these six Sound diagrams and their metadata in `data/images.json`. Other generated files stay local. The API serves figures only through validated topic routes. The export command below regenerates these files locally.
+The running app also creates private data/topics directories. The six local examples are exported from successful evaluation answers and are never used as a fallback for a different book. The repository includes these six Sound diagrams and their metadata in `data/images.json`. Other generated files stay local. The API serves extracted figures through validated topic routes. If no textbook figure qualifies, two original illustrations in `static/illustrations/` can supplement a bell or voice answer when the question, answer and cited passage match. They are labeled separately and have no PDF page. The export command below regenerates these files locally.
 
 ### Example environment
 
@@ -115,6 +116,7 @@ See [interactive schemas](http://127.0.0.1:8000/docs). All paths are relative to
 | GET /topics | Saved textbooks and suggested sections |
 | POST /upload | Multipart file, returns topicId, topic_id, filename, pages, chunks, images and duplicate |
 | POST /chat | JSON question of 2–500 characters and either ID spelling. Returns answer, sources with PDF pages and excerpts, optional image with URL, debug.top_similarity |
+| GET /illustrations/{key}.png | Supplemental artwork for bell or voice |
 | GET /images/{topic_id} | Figure metadata and URLs |
 | GET /images/{topic_id}/{filename} | Listed PNG only |
 

@@ -44,6 +44,20 @@ class TutorTests(unittest.TestCase):
     def upload(self, content, name='book.pdf'):
         return self.client.post('/upload', files={'file': (name, content)})
 
+    def test_supplemental_images(self):
+        from app.images import supplemental_image
+        for name, question, answer, passage in [
+            ("bell", "How does a school bell ring?", "It vibrates.", "The bell rings."),
+            ("voice", "How do we produce voice?", "Vocal cords vibrate.", "The vocal cords vibrate.")
+        ]:
+            image = supplemental_image(question, answer, [{"excerpt": passage}])
+            self.assertIsNone(image["page"])
+            self.assertEqual(image["url"], f"/illustrations/{name}.png")
+            self.assertTrue(self.client.get(image["url"]).content.startswith(b"\x89PNG"))
+            self.assertIsNone(supplemental_image(question, answer, [{"excerpt": "Only lenses."}]))
+            self.assertIsNone(supplemental_image(question, answer, []))
+        self.assertEqual(self.client.get("/illustrations/unknown.png").status_code, 404)
+
     def test_root(self):
         self.assertIn('AI Tutor', self.client.get('/').text)
         self.assertEqual(self.client.get('/health').json()['status'], 'healthy')
@@ -128,7 +142,7 @@ def evaluate(book, path, export=False):
         if image:
             png = client.get(image["url"]).raise_for_status().content
             relevant &= png.startswith(b"\x89PNG") and image["page"] == (case.get("figure_page") or image["page"])
-            if relevant and len(chosen) < 6:
+            if relevant and image.get("kind") != "supplemental" and len(chosen) < 6:
                 chosen[fig] = image["filename"]
         failures += not (ok and cited and relevant)
         print(json.dumps(dict(book=book, question=q, fact=ok, citation=cited, diagram=relevant,

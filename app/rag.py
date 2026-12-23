@@ -5,7 +5,7 @@ from collections import Counter
 from pathlib import Path
 
 from app.config import MIN_SIM, TOP_K, MIN_IMAGE_SIM, KEYWORD_GATE, SEMANTIC_WEIGHT, KEYWORD_WEIGHT
-from app.images import retrieve_image
+from app.images import retrieve_image, supplemental_image
 from app.llm import chat
 from app.store import load_embedding_store, rank_records
 
@@ -378,7 +378,8 @@ ANSWER:""")
         "image_embeddings.json"
     )
 
-    if image_store_path.exists() and not re.search(r"(?i)\bunits?\b|\d+.*\d+", question):
+    eligible = not re.search(r"(?i)\bunits?\b|\d+.*\d+", question)
+    if eligible and image_store_path.exists():
 
         image = retrieve_image(
             question,
@@ -406,6 +407,9 @@ ANSWER:""")
             image["score"] = round(
                 image["score"], 4
             )
+
+    if eligible and image is None:
+        image = supplemental_image(question, answer, sources)
 
     # Step 11: Return the complete response.
     return {

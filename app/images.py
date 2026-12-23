@@ -720,3 +720,32 @@ def retrieve_image(
         return None
 
     return best_image
+
+
+# Supplemental artwork is independent of the per-PDF vector indexes.
+ILLUSTRATIONS = {
+    "bell": {
+        "caption": "A school bell vibrates after it is struck, creating pressure waves in the air.",
+        "question": r"\bbells?\b",
+        "answer": r"\bvibrat\w*",
+        "evidence": r"\bbells?\b",
+    },
+    "voice": {
+        "caption": "Air passing through the vocal folds makes them vibrate as we speak.",
+        "question": r"\b(?:voices?|vocal (?:cords?|folds?)|speaking)\b",
+        "answer": r"\bvocal (?:cords?|folds?)\b",
+        "evidence": r"\bvocal (?:cords?|folds?)\b",
+    },
+}
+
+
+def supplemental_image(question, answer, sources):
+    """Require a matching question, a relevant answer and cited book evidence."""
+    for key, item in ILLUSTRATIONS.items():
+        if (re.search(item["question"], question, re.I)
+                and re.search(item["answer"], answer, re.I)
+                and any(re.search(item["evidence"], s["excerpt"], re.I) for s in sources)):
+            return {"id": "supplement_" + key, "filename": key + ".png",
+                    "kind": "supplemental", "page": None, "caption": item["caption"],
+                    "url": "/illustrations/" + key + ".png"}
+    return None

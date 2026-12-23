@@ -20,7 +20,7 @@ from app.config import BASE_DIR, TOPICS_DIR, MAX_FILE_SIZE, MAX_PAGES
 from app.extract import extract_pages
 from app.chunker import chunk_pages
 from app.store import create_embedding_store
-from app.images import extract_diagrams, enrich_image_metadata, create_image_embedding_store
+from app.images import ILLUSTRATIONS, extract_diagrams, enrich_image_metadata, create_image_embedding_store
 from app.rag import answer_question
 
 WEB = BASE_DIR / "static"
@@ -410,7 +410,7 @@ def chat(request: ChatRequest):
             str(store_path)
         )
 
-        if result.get("image") is not None:
+        if result.get("image") and result["image"].get("kind") != "supplemental":
 
             filename = result["image"]["filename"]
 
@@ -499,3 +499,9 @@ def get_image(topic_id: str, filename: str):
         path=image_path,
         media_type="image/png"
     )
+
+@app.get("/illustrations/{key}.png")
+def illustration(key: str):
+    if key not in ILLUSTRATIONS:
+        raise HTTPException(404, "Unknown illustration.")
+    return FileResponse(WEB / "illustrations" / (key + ".png"), media_type="image/png")

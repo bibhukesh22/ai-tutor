@@ -130,7 +130,9 @@ function render() {
       img.alt = image.caption;
       img.onerror = () => img.replaceWith('Diagram unavailable');
       img.src = image.url;
-      add(box,'span',image.caption+' · Page '+image.page);
+      add(box,'span',image.kind === 'supplemental'
+        ? 'Supplementary illustration · '+image.caption
+        : image.caption+' · Page '+image.page);
     }
     if (sources.length) {
       const details = add(box,'details','');
