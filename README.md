@@ -2,7 +2,11 @@
 
 Study a searchable textbook locally. Upload a PDF, ask a question, inspect original figures and compare the answer with passages from the book. The interface and API run in one FastAPI process. No cloud key is needed.
 
-[Download the narrated demo (MP4, 2:49)](https://raw.githubusercontent.com/bibhukesh22/ai-tutor/main/ai-tutor-demo.mp4)
+## [▶ Watch the narrated demo (2:49)](https://cdn.jsdelivr.net/gh/bibhukesh22/ai-tutor@7378845/ai-tutor-demo.mp4)
+
+[![Animated preview of the tutor answering a question and showing a textbook diagram. Click to play the full video with sound.](demo-preview.gif)](https://cdn.jsdelivr.net/gh/bibhukesh22/ai-tutor@7378845/ai-tutor-demo.mp4)
+
+Click the preview to play the full video in your browser. [Download the MP4](https://raw.githubusercontent.com/bibhukesh22/ai-tutor/main/ai-tutor-demo.mp4)
 
 The narrated walkthrough covers the architecture and project structure (0:00), Sound.pdf upload and extraction (0:17), textbook questions and diagrams (0:36), refusal tests (1:51), and threshold tuning and limitations (2:21).
 
