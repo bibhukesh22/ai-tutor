@@ -2,7 +2,7 @@
 .env*
 !.env.example
 data/
-static/
+static/images/
 *.pdf
 *.PDF
 *.jsonl

@@ -1,5 +1,0 @@
-- [x] Audit and stabilize ingestion and API
-- [x] Responsive textbook chat
-- [x] Measure and tune grounding
-- [x] Integration and golden tests
-- [x] Documentation and launch

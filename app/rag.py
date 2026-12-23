@@ -1,13 +1,196 @@
-"""RAG pipeline with hybrid search and blended diagram retrieval."""
-
+"""Hybrid retrieval, evidence selection and grounded generation."""
+import math
 import re
+from collections import Counter
 from pathlib import Path
 
-from app.retriever import retrieve_chunks, retrieve_image, tokenize
-from app.llm import generate_answer
+from app.config import MIN_SIM, TOP_K, MIN_IMAGE_SIM, KEYWORD_GATE, SEMANTIC_WEIGHT, KEYWORD_WEIGHT
+from app.images import retrieve_image
+from app.llm import chat
+from app.store import load_embedding_store, rank_records
 
 
-from app.config import MIN_SIM, TOP_K
+STOP_WORDS = {
+    "what", "is", "the", "a", "an",
+    "of", "in", "to", "and", "or",
+    "how", "does", "do", "are", "was",
+    "were", "can", "you", "please",
+    "explain", "tell", "me"
+}
+
+GENERIC_TERMS = {"si", "unit", "units"}
+
+
+def tokenize(text):
+    """Convert text into searchable lowercase words."""
+
+    words = re.findall(r"\b\w+\b", text.lower())
+
+    return [
+        word for word in words
+        if word not in STOP_WORDS
+    ]
+
+
+def calculate_bm25(question, records):
+    """Calculate keyword relevance using BM25."""
+
+    if not records:
+        return []
+
+    query_words = set(tokenize(question))
+
+    # Focus on the exact concept being asked about.
+    focused_words = query_words - GENERIC_TERMS
+
+    if focused_words:
+        query_words = focused_words
+
+    documents = [
+        tokenize(record["text"])
+        for record in records
+    ]
+
+    document_counts = [
+        Counter(document)
+        for document in documents
+    ]
+
+    total_documents = len(documents)
+
+    average_length = (
+        sum(len(document) for document in documents)
+        / total_documents
+    ) or 1
+
+    k1 = 1.5
+    b = 0.75
+
+    # Calculate document frequencies once for efficiency.
+    document_frequencies = {
+        word: sum(
+            word in counts
+            for counts in document_counts
+        )
+        for word in query_words
+    }
+
+    scores = []
+
+    for document, counts in zip(
+        documents, document_counts
+    ):
+
+        score = 0.0
+
+        for word in query_words:
+
+            frequency = counts[word]
+
+            if frequency == 0:
+                continue
+
+            document_frequency = document_frequencies[word]
+
+            idf = math.log(
+                1 + (
+                    total_documents
+                    - document_frequency
+                    + 0.5
+                ) / (document_frequency + 0.5)
+            )
+
+            denominator = (
+                frequency
+                + k1 * (
+                    1 - b
+                    + b * len(document) / average_length
+                )
+            )
+
+            score += idf * (
+                frequency * (k1 + 1)
+                / denominator
+            )
+
+        scores.append(score)
+
+    # Normalize keyword scores to the range 0–1.
+    max_score = max(scores, default=0)
+
+    if max_score > 0:
+
+        scores = [
+            score / max_score
+            for score in scores
+        ]
+
+    return scores
+
+
+def retrieve_chunks(question, store_path, top_k=4):
+    """Retrieve text using hybrid semantic and keyword search."""
+
+    records = load_embedding_store(store_path)
+
+    if not records or not question.strip():
+        return []
+
+    # Step 1: Calculate semantic similarity.
+    semantic_results = rank_records(
+        question,
+        records,
+        top_k=len(records)
+    )
+
+    semantic_by_id = {
+        record["id"]: record
+        for record in semantic_results
+    }
+
+    # Preserve the best semantic score before reranking.
+    best_semantic_score = max(
+        record["similarity"]
+        for record in semantic_results
+    )
+
+    # Step 2: Calculate keyword relevance.
+    keyword_scores = calculate_bm25(
+        question,
+        records
+    )
+
+    results = []
+
+    # Step 3: Combine both scores.
+    for record, keyword_score in zip(
+        records, keyword_scores
+    ):
+
+        result = semantic_by_id[record["id"]].copy()
+
+        semantic_score = result["similarity"]
+
+        hybrid_score = (
+            SEMANTIC_WEIGHT * semantic_score
+            + KEYWORD_WEIGHT * keyword_score
+        )
+
+        result["keyword_score"] = keyword_score
+        result["hybrid_score"] = hybrid_score
+
+        result["best_semantic_score"] = best_semantic_score
+
+        results.append(result)
+
+    # Step 4: Rank by hybrid relevance.
+    results.sort(
+        key=lambda item: item["hybrid_score"],
+        reverse=True
+    )
+
+    return results[:top_k]
+
 
 REFUSAL_MESSAGE = (
     "I couldn't find this information in the uploaded chapter."
@@ -71,11 +254,12 @@ def answer_question(question: str, store_path: str):
 
     if chunks:
         debug["top_similarity"] = round(chunks[0]["best_semantic_score"], 4)
+        debug["keyword_hit"] = any(c["keyword_score"] > 0 for c in chunks)
     # Step 4: Check chapter relevance.
     if (
         not chunks
         or chunks[0]["best_semantic_score"] < MIN_SIM
-        or (chunks[0]["best_semantic_score"] < 0.70
+        or (chunks[0]["best_semantic_score"] < KEYWORD_GATE
             and not any(c["keyword_score"] for c in chunks))
         or re.fullmatch(r"(?i)what (?:is|was) (?:it|this|that)\??", question)
     ):
@@ -151,7 +335,7 @@ ANSWER:""")
 ANSWER:""")
 
     # Step 7: Generate the answer using Ollama.
-    answer = generate_answer(prompt).strip()
+    answer = chat(prompt).strip()
 
     # Step 8: Prevent diagram retrieval for refused answers.
     normalized_answer = answer.casefold().replace("’", "'")
@@ -199,12 +383,18 @@ ANSWER:""")
         image = retrieve_image(
             question,
             str(image_store_path),
-            answer_text=answer
+            answer_text=answer, min_similarity=0.0
         )
 
         if image and re.search(r"(?i)\b(relation|relationship|formula)\b", question):
             shared = set(tokenize(image["caption"])) & set(tokenize(question))
             if len(shared - {"for", "between", "with", "from", "on"}) < 2:
+                image = None
+
+        if image is not None:
+            debug["candidate_score"] = image["score"]
+            debug["candidate_id"] = image["id"]
+            if image["score"] < MIN_IMAGE_SIM:
                 image = None
 
         if image is not None:

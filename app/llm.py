@@ -1,4 +1,3 @@
-
 """Functions for communicating with Ollama."""
 
 import httpx
@@ -7,7 +6,7 @@ import numpy as np
 from app.config import OLLAMA_URL, CHAT_MODEL, EMBED_MODEL
 
 
-def get_embedding(text: str, is_query: bool = False):
+def embed(text: str, is_query: bool = False):
     """Convert text into a numerical embedding."""
 
     prefix = "search_query: " if is_query else "search_document: "
@@ -37,7 +36,7 @@ def get_embedding(text: str, is_query: bool = False):
     return vector.tolist()
 
 
-def generate_answer(prompt: str):
+def chat(prompt: str):
     """Generate a response using the local chat model."""
 
     response = httpx.post(
