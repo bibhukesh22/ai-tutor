@@ -2,6 +2,10 @@
 
 Study a searchable textbook locally. Upload a PDF, ask a question, inspect original figures and compare the answer with passages from the book. The interface and API run in one FastAPI process. No cloud key is needed.
 
+[Download the narrated demo (MP4, 3:35)](https://raw.githubusercontent.com/bibhukesh22/ai-tutor/main/ai-tutor-demo.mp4)
+
+The walkthrough uses screenshots from a live Sound.pdf session with synthesized narration. It covers upload and extraction (0:22), textbook questions and figures (0:56), refusals (2:12), and threshold tuning and limitations (2:45).
+
 ## Run on macOS
 
 Use Python 3.15 and Ollama. For a fresh checkout, run these commands in the project directory. Skip installation and model downloads when already present. Open the Ollama app or run `ollama serve` in a separate terminal first.
