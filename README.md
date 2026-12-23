@@ -51,7 +51,7 @@ ai-tutor/
 └── .gitignore
 ```
 
-The running app also creates private data/topics directories. The six local examples are exported from successful evaluation answers and are never used as a fallback for a different book. The PNGs and metadata are excluded from Git. The API serves figures only through validated topic routes. The export command below regenerates these files locally.
+The running app also creates private data/topics directories. The six local examples are exported from successful evaluation answers and are never used as a fallback for a different book. The repository includes these six Sound diagrams and their metadata in `data/images.json`. Other generated files stay local. The API serves figures only through validated topic routes. The export command below regenerates these files locally.
 
 ### Example environment
 
@@ -137,7 +137,7 @@ mkdir -p data
 
 Calibration sweeps 0.50–0.95 in 0.01 increments. It compares text gating with expected answerability and image selection with allowed figure IDs on supported answers. It skips requests intercepted before retrieval and prefers the current threshold on a tie. It does not change settings or regenerate answers at alternative thresholds. Use a new textbook for independent validation.
 
-Keep this single-user app on localhost. There is no authentication or encryption of stored books. The repository excludes PDFs, generated data, environment files and local test output. Review files before sharing. Sample textbooks are not distributed.
+Keep this single-user app on localhost. There is no authentication or encryption of stored books. The repository excludes PDFs, private topic indexes, environment files and local test output. Review files before sharing. Sample textbooks are not distributed.
 
 Scans need OCR elsewhere. Unusual reading order, unnumbered diagrams, repeated figure IDs and nonstandard headings can cause misses. Sources show retrieved context, not verified sentence-level attribution. History is display-only and each question stands alone. Local models can make mistakes or follow misleading text despite safeguards. Future work includes OCR, layout-aware extraction, citation verification, broader evaluations and background indexing for large libraries.
 

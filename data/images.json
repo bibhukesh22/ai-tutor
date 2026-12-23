@@ -1,0 +1,102 @@
+[
+  {
+    "id": "figure_11_4",
+    "filename": "figure_11_4.png",
+    "caption": "A vibrating object creating a series of compressions (C) and rarefactions (R) in the medium.",
+    "page": 2,
+    "title": "A vibrating object creating a series of compressions...",
+    "keywords": [
+      "vibrating",
+      "object",
+      "creating",
+      "series",
+      "compressions",
+      "rarefactions",
+      "medium",
+      "propagation"
+    ],
+    "description": "A vibrating object creating a series of compressions (C) and rarefactions (R) in the medium. Chapter section: 11.2 Propagation of Sound.",
+    "section": "11.2 Propagation of Sound"
+  },
+  {
+    "id": "figure_11_5",
+    "filename": "figure_11_5.png",
+    "caption": "Longitudinal wave in a slinky.",
+    "page": 3,
+    "title": "Longitudinal wave in a slinky.",
+    "keywords": [
+      "longitudinal",
+      "waves",
+      "wave",
+      "slinky",
+      "sound"
+    ],
+    "description": "Longitudinal wave in a slinky. Chapter section: 11.2.1 SOUND WAVES ARE LONGITUDINAL WAVES.",
+    "section": "11.2.1 SOUND WAVES ARE LONGITUDINAL WAVES"
+  },
+  {
+    "id": "figure_11_7",
+    "filename": "figure_11_7.png",
+    "caption": "Low pitch sound has low frequency and high pitch of sound has high frequency.",
+    "page": 5,
+    "title": "Low pitch sound has low frequency and high...",
+    "keywords": [
+      "sound",
+      "pitch",
+      "frequency",
+      "high",
+      "characteristics",
+      "wave"
+    ],
+    "description": "Low pitch sound has low frequency and high pitch of sound has high frequency. Chapter section: 11.2.2 CHARACTERISTICS OF A SOUND WAVE.",
+    "section": "11.2.2 CHARACTERISTICS OF A SOUND WAVE"
+  },
+  {
+    "id": "figure_11_8",
+    "filename": "figure_11_8.png",
+    "caption": "Soft sound has small amplitude and louder sound has large amplitude.",
+    "page": 5,
+    "title": "Soft sound has small amplitude and louder sound...",
+    "keywords": [
+      "sound",
+      "amplitude",
+      "soft",
+      "small",
+      "louder",
+      "large",
+      "characteristics",
+      "wave"
+    ],
+    "description": "Soft sound has small amplitude and louder sound has large amplitude. Chapter section: 11.2.2 CHARACTERISTICS OF A SOUND WAVE.",
+    "section": "11.2.2 CHARACTERISTICS OF A SOUND WAVE"
+  },
+  {
+    "id": "figure_11_9",
+    "filename": "figure_11_9.png",
+    "caption": "Reflection of sound",
+    "page": 7,
+    "title": "Reflection of sound",
+    "keywords": [
+      "reflection",
+      "sound"
+    ],
+    "description": "Reflection of sound Chapter section: 11.3 Reflection of Sound.",
+    "section": "11.3 Reflection of Sound"
+  },
+  {
+    "id": "figure_11_11",
+    "filename": "figure_11_11.png",
+    "caption": "Stethoscope",
+    "page": 9,
+    "title": "Stethoscope",
+    "keywords": [
+      "stethoscope",
+      "uses",
+      "multiple",
+      "reflection",
+      "sound"
+    ],
+    "description": "Stethoscope Chapter section: 11.3.3 USES OF MULTIPLE REFLECTION OF SOUND.",
+    "section": "11.3.3 USES OF MULTIPLE REFLECTION OF SOUND"
+  }
+]

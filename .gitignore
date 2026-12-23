@@ -1,8 +1,15 @@
 .venv/
 .env*
 !.env.example
-data/
-static/images/
+/data/*
+!/data/images.json
+/static/images/*
+!/static/images/figure_11_11.png
+!/static/images/figure_11_4.png
+!/static/images/figure_11_5.png
+!/static/images/figure_11_7.png
+!/static/images/figure_11_8.png
+!/static/images/figure_11_9.png
 *.pdf
 *.PDF
 *.jsonl
